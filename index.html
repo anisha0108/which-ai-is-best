@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WhichAI: find the right AI tool</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1d27;--muted:#5d6275;--line:#e0e3ee;--accent:#4f46e5;--accent-soft:#e8e7fc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111318;--card:#1b1e27;--text:#eceef6;--muted:#9aa0b5;--line:#2c3040;--accent:#8b85ff;--accent-soft:#2a2850;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111318;--card:#1b1e27;--text:#eceef6;--muted:#9aa0b5;--line:#2c3040;--accent:#8b85ff;--accent-soft:#2a2850;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px}
+#q{width:100%;padding:14px 16px;font-size:1rem;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+#q:focus{outline:none;border-color:var(--accent)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px;border-radius:99px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.count{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem;flex:1}
+.tag{align-self:flex-start;background:var(--accent-soft);color:var(--accent);font-size:.72rem;padding:2px 8px;border-radius:99px}
+.card a{color:var(--accent);font-size:.88rem;text-decoration:none;font-weight:600}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.tab{background:var(--card);color:var(--text);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-size:.95rem;cursor:pointer;white-space:nowrap}.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}.pr{font-size:.72rem;padding:2px 8px;border-radius:99px;margin-right:4px}.pf{background:#d9f5e3;color:#14683a}.pt{background:#e6f0ff;color:#1c4fa3}.ps{background:#fff1cc;color:#8a5a00}
+[hidden]{display:none!important}details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}summary{cursor:pointer;font-weight:600}textarea{width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.btn{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--accent-soft);color:var(--accent);cursor:pointer;font-weight:600}.out{margin-top:8px;font-size:.9rem;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace}.hint{color:var(--muted);font-size:.8rem;margin-top:6px}
+:root[data-accent='green']{--accent:#0e9f6e;--accent-soft:color-mix(in srgb,#0e9f6e 16%,var(--card))}
+:root[data-accent='blue']{--accent:#2563eb;--accent-soft:color-mix(in srgb,#2563eb 16%,var(--card))}
+:root[data-accent='orange']{--accent:#ea580c;--accent-soft:color-mix(in srgb,#ea580c 16%,var(--card))}
+:root[data-accent='pink']{--accent:#db2777;--accent-soft:color-mix(in srgb,#db2777 16%,var(--card))}
+.themebar{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-bottom:6px}.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.sw.on{outline:2px solid var(--text);outline-offset:2px}
+.nt{font-size:.8rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:5px}
+.tg{display:flex;align-items:center;gap:8px;font-size:.9rem;margin:0 0 4px;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.note{color:var(--muted);font-size:.8rem;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class='themebar'><button class='btn' id='tm' title='Switch light / dark / auto'>Theme: Auto</button><span id='ac'><button class='sw' data-ac='indigo' style='background:#4f46e5' title='Indigo'></button> <button class='sw' data-ac='blue' style='background:#2563eb' title='Blue'></button> <button class='sw' data-ac='green' style='background:#0e9f6e' title='Green'></button> <button class='sw' data-ac='orange' style='background:#ea580c' title='Orange'></button> <button class='sw' data-ac='pink' style='background:#db2777' title='Pink'></button></span></div>
+<h1>WhichAI</h1>
+<p class="sub">Tell us what you need to do. We'll find the right AI tool.</p>
+<div class="tabs" id="tabs"></div>
+<input id="q" type="search" placeholder="e.g. clean my dataset, summarize a paper, make flashcards…" autocomplete="off">
+<div id='aibox'><button class='btn' id='ai' hidden style='margin-top:10px'>✨ Ask AI to pick the best tools for this</button><div class='grid' id='aiout' style='margin:12px 0'></div></div>
+<div class="chips" id="chips"></div>
+<label class="tg"><input type="checkbox" id="pv"> Only tools that can keep my data private (hide cloud-upload tools)</label>
+<label class="tg">Pricing: <select id="pr"><option value="">Any</option><option value="free">Free or free tier</option><option value="stu">Student deal</option></select></label>
+<div class="count" id="count"></div>
+<div class="grid" id="grid"></div>
+<div id='tp' hidden>
+<p class='sub'>Free tools that run in your browser. Nothing you type here is uploaded.</p>
+<p class='sub'>These small tools are inspired by <a href='https://jellykit.net/' target='_blank' rel='noopener' style='color:var(--accent)'>Jellykit.net</a>. Try their 500+ browser tools for PDFs, images and more.</p>
+<details open><summary>Word &amp; character counter</summary><textarea id='t1' rows='5' placeholder='Paste your text here'></textarea><div class='out' id='o1'></div></details>
+<details><summary>AI token estimator</summary><textarea id='t2' rows='5' placeholder='Paste a prompt'></textarea><div class='out' id='o2'></div><div class='hint'>Rough estimate (about 4 characters per token). Real counts vary by model.</div></details>
+<details><summary>JSON formatter</summary><textarea id='t3' rows='6' placeholder='Paste JSON'></textarea><div class='row'><button class='btn' data-j='f'>Format</button><button class='btn' data-j='m'>Minify</button></div><div class='out' id='o3'></div></details>
+<details><summary>Case converter</summary><textarea id='t4' rows='4' placeholder='Type or paste text'></textarea><div class='row'><button class='btn' data-c='u'>UPPERCASE</button><button class='btn' data-c='l'>lowercase</button><button class='btn' data-c='t'>Title Case</button><button class='btn' data-c='s'>Sentence case</button></div></details>
+<details><summary>Color contrast checker</summary><div class='row'><label>Text <input type='color' id='c1' value='#1b1d27'></label><label>Background <input type='color' id='c2' value='#ffffff'></label></div><div class='out' id='o5'></div></details>
+<details><summary>Base64 encode / decode</summary><textarea id='t6' rows='4'></textarea><div class='row'><button class='btn' data-b='e'>Encode</button><button class='btn' data-b='d'>Decode</button></div><div class='out' id='o6'></div></details>
+</div>
+<p class="note"><strong id='lastchk'>List last updated: December 6, 2026.</strong> Compiled from general knowledge, not checked tool by tool, so details may be out of date. Pricing, privacy and academic-honesty labels are general guidance, not verified against each tool's current policy. Always read the tool's privacy policy and your institution's AI rules before uploading unpublished work or submitting AI-assisted work.</p><p class='note'>Inspired by <a href='https://jellykit.net/' target='_blank' rel='noopener' style='color:var(--accent)'>Jellykit.net</a></p>
+</div>
+<script>
+var C={
+find:["Find papers","paper papers literature search research review find articles journals sources"],
+read:["Read & summarize","summarize summary pdf read explain chat document understand"],
+ai:["AI assistants","chat assistant ask general answer brainstorm"],
+write:["Writing","write writing essay grammar paraphrase proofread edit rewrite thesis"],
+cite:["Citations","citation cite reference references bibliography manager"],
+study:["Notes & study","notes flashcards quiz study exam revise learn memorize"],
+tr:["Transcription","transcribe transcript lecture audio meeting speech record interview"],
+data:["Data","data dataset clean cleaning analyze analysis spreadsheet chart excel csv visualize statistics"],
+code:["Coding & math","code coding program programming math solve equation homework"],
+vis:["Slides & visuals","presentation slides poster diagram figure design graphic"],
+lang:["Language","translate translation language speaking foreign"],
+chk:["Integrity","plagiarism detect detector ai check originality"]};
+var T=[
+["find","Google Scholar","The standard academic search engine."],
+["find","Semantic Scholar","AI-powered paper search with TL;DR summaries."],
+["find","Elicit","Finds papers and extracts findings into a table."],
+["find","Consensus","Answers yes/no research questions from papers."],
+["find","Scite","Shows whether papers support or contradict a claim."],
+["find","Connected Papers","Visual graph of related papers."],
+["find","ResearchRabbit","Discovers papers by following citations."],
+["find","Litmaps","Tracks and maps literature over time."],
+["find","Inciteful","Finds influential papers from a seed paper."],
+["find","Undermind","Deep search for hard-to-find papers."],
+["find","OpenAlex","Free open index of scholarly works."],
+["find","CORE","Open-access paper search."],
+["read","SciSpace","Explains confusing parts of papers."],
+["read","NotebookLM","Chat with your own sources; audio overviews."],
+["read","Humata","Ask questions about long documents."],
+["read","ChatPDF","Quick Q&A with a PDF."],
+["read","Explainpaper","Highlight text, get a simple explanation."],
+["read","Scholarcy","Turns papers into summary flashcards."],
+["read","Readwise Reader","Read, highlight and summarize articles."],
+["read","TLDR This","Summarizes web articles."],
+["ai","Claude","Writing, analysis, long documents and coding."],
+["ai","ChatGPT","General-purpose AI assistant."],
+["ai","Gemini","Google's assistant; strong with Workspace."],
+["ai","Microsoft Copilot","Assistant built into Microsoft apps."],
+["ai","Perplexity","Search with cited sources."],
+["ai","DeepSeek","Free general-purpose model."],
+["ai","Mistral Le Chat","Assistant from a European AI lab."],
+["ai","Grok","Assistant tied to X."],
+["write","Grammarly","Grammar and clarity checks."],
+["write","QuillBot","Paraphrasing and summarizing."],
+["write","Paperpal","Academic writing assistant."],
+["write","Writefull","Academic language checks."],
+["write","Wordtune","Rewrites sentences."],
+["write","LanguageTool","Multilingual grammar checker."],
+["write","Trinka","Grammar for technical writing."],
+["write","ProWritingAid","Style and structure feedback."],
+["write","Jenni AI","Writing help with citations."],
+["write","Hemingway Editor","Simplifies dense writing."],
+["write","DeepL Write","Polishes tone and phrasing."],
+["write","Lex","Distraction-free AI writing editor."],
+["cite","Zotero","Free reference manager."],
+["cite","Mendeley","Reference manager with PDF annotation."],
+["cite","Paperpile","Reference manager for Google Docs."],
+["cite","EndNote","Classic reference manager."],
+["cite","Citavi","Reference and knowledge organizer."],
+["cite","Scribbr","Citation generator and proofreading."],
+["cite","MyBib","Free citation generator."],
+["study","Notion AI","Notes, summaries and databases."],
+["study","Obsidian","Linked notes; AI via plugins."],
+["study","Anki","Spaced-repetition flashcards."],
+["study","Quizlet","Flashcards and practice tests."],
+["study","Knowt","Turns notes into flashcards and quizzes."],
+["study","Brainscape","Confidence-based flashcards."],
+["study","Mem","Self-organizing notes."],
+["study","RemNote","Notes plus spaced repetition."],
+["study","StudyFetch","Study sets from lecture material."],
+["study","Gizmo","Turns notes into quizzes."],
+["study","Goodnotes","Handwritten notes on tablet."],
+["study","Khanmigo","Khan Academy's AI tutor."],
+["tr","Otter.ai","Lecture and meeting transcripts."],
+["tr","Fireflies.ai","Meeting recording and notes."],
+["tr","Whisper","Open-source speech-to-text."],
+["tr","Descript","Edit audio and video by editing text."],
+["tr","Rev","Transcripts and captions."],
+["data","OpenRefine","Cleans messy datasets."],
+["data","Julius AI","Ask questions of your data in plain language."],
+["data","Google Colab","Free notebooks in the browser."],
+["data","Jupyter AI","AI help inside Jupyter notebooks."],
+["data","Excel Copilot","AI inside Microsoft Excel."],
+["data","Gemini in Sheets","AI inside Google Sheets."],
+["data","Power BI","Dashboards and reports."],
+["data","Tableau","Data visualization. Free student access via Tableau for Students; edition may vary."],
+["data","Datawrapper","Quick publication-ready charts."],
+["data","Rows","Spreadsheet with built-in AI."],
+["data","Kaggle","Datasets and free notebooks."],
+["data","Deepnote","Collaborative data notebooks."],
+["code","GitHub Copilot","Free Copilot Student plan for verified students via GitHub Education."],
+["code","Cursor","AI code editor; now owned by SpaceX (deal closed Aug 2026)."],
+["code","Claude Code","Coding agent in the terminal."],
+["code","Replit","Code in the browser with AI help. No free plan for new users since Nov 2026."],
+["code","Wolfram Alpha","Step-by-step math and science. Student pricing on Pro."],
+["code","Photomath","Scan and solve math problems."],
+["code","Symbolab","Math solver with steps."],
+["code","Mathway","Algebra to calculus solver."],
+["vis","Gamma","AI-generated slide decks."],
+["vis","Canva","Posters, slides and graphics."],
+["vis","Beautiful.ai","Auto-formatted slides."],
+["vis","Pitch","Collaborative presentations."],
+["vis","Napkin AI","Turns text into diagrams."],
+["vis","BioRender","Scientific figures and illustrations."],
+["vis","Excalidraw","Quick hand-drawn diagrams."],
+["vis","Figma","Design tool; free Education plan for verified students and educators."],
+["lang","DeepL","High-quality translation."],
+["lang","Google Translate","Wide language coverage."],
+["lang","Duolingo","Language learning."],
+["lang","Speak","AI speaking practice."],
+["lang","Reverso","Translation with usage examples."],
+["chk","Turnitin","Plagiarism and AI-writing checks used by institutions."],
+["chk","Copyleaks","Plagiarism and AI-content detection."],
+["chk","GPTZero","AI-text detection."]];
+var PL={pub:["\uD83C\uDF10","Searches public data; nothing of yours is uploaded"],up:["\u2601\uFE0F","Uploads your text or files to the cloud: avoid unpublished or sensitive data"],loc:["\uD83D\uDD12","Can run locally or keeps data on your device"]};
+var HL={ok:["\u2705","Fine for research and study; cite what you use"],dis:["\uD83D\uDCDD","Disclose use and check your course policy"],risk:["\u26A0\uFE0F","High risk if submitted as your own work; may be flagged"]};
+var P={find:["pub","ok"],read:["up","dis"],ai:["up","dis"],write:["up","dis"],cite:["up","ok"],study:["up","ok"],tr:["up","ok"],data:["up","ok"],code:["up","dis"],vis:["up","ok"],lang:["up","ok"],chk:["up","ok"]};
+var O={"Zotero":["loc"],"Anki":["loc"],"Obsidian":["loc"],"Whisper":["loc"],"OpenRefine":["loc"],"Excalidraw":["loc"],"Hemingway Editor":["loc"],"QuillBot":[null,"risk"],"Wordtune":[null,"risk"],"Jenni AI":[null,"risk"],"Photomath":[null,"dis","Solving graded problems may count as cheating; check course policy"],"Symbolab":[null,"dis","Solving graded problems may count as cheating; check course policy"],"Mathway":[null,"dis","Solving graded problems may count as cheating; check course policy"],"Turnitin":[null,"ok","Detection scores can be wrong; never treat them as proof"],"Copyleaks":[null,"ok","Detection scores can be wrong; never treat them as proof"],"GPTZero":[null,"ok","Detection scores can be wrong; never treat them as proof"]};
+var A={},AU={student:"🎓 Students",dev:"💻 Developers",design:"🎨 Designers",biz:"💼 Business",social:"📱 Social"};
+for(var k in C)A[k]="student";
+function addC(a,id,n,kw,rows){C[id]=[n,kw];A[id]=a;P[id]=["up","ok"];rows.forEach(function(r){T.push([id,r[0],r[1]])})}
+AU.editors='✂️ Editors';AU.teachers='🍎 Teachers';AU.jobs='🎯 Job seekers';AU.tools='🧰 Free tools';O["Stable Diffusion"]=["loc"];O["n8n"]=["loc"];
+addC('dev','dcode','Code assistants','code coding programming assistant ide autocomplete copilot refactor agent',[['GitHub Copilot','Code suggestions and chat inside your editor.'],['Cursor','AI-first code editor; now owned by SpaceX (deal closed Aug 2026).'],['Claude Code','Coding agent that works in your terminal.'],['Devin Desktop','Formerly Windsurf: agentic AI code editor from Cognition, renamed June 2026.'],['Tabnine','Code completion with privacy-focused options.'],['Amazon Q Developer','AI coding help from AWS.'],['JetBrains AI Assistant','AI inside JetBrains IDEs.'],['Aider','Open-source AI pair programming in the terminal.']]);
+addC('dev','dbuild','App builders','app build builder website prototype generate frontend no-code full-stack',[['v0','Generates UI and React code from prompts.'],['Bolt.new','Builds full-stack apps in the browser; free plan with monthly token limits.'],['Lovable','Turns prompts into working web apps; free plan with daily credit limits.'],['Replit','Browser IDE with an AI app-building agent. No free plan for new users since Nov 2026 (3-day trial).']]);
+addC('dev','dtest','Testing & review','test testing debug bug review security vulnerability errors monitor',[['CodeRabbit','AI pull-request reviews.'],['Qodo','Generates tests and reviews code.'],['Snyk','Finds security vulnerabilities in code and dependencies.'],['Sentry','Error tracking with AI debugging help.']]);
+addC('dev','ddoc','Docs & search','docs documentation api search answer terminal command',[['Phind','AI search engine for developers.'],['Mintlify','Documentation sites with AI features.'],['Postman','API testing and development with AI help.']]);
+addC('dev','dops','Deploy & backend','deploy hosting backend database devops terminal cloud',[['Warp','Terminal with AI command help.'],['Vercel','Deploy front-end apps; has AI SDK and tools.'],['Supabase','Postgres backend with an AI assistant.']]);
+addC('design','dgen','Image generation','image generate generation art illustration picture text-to-image photo',[['Midjourney','High-quality artistic image generation.'],['Adobe Firefly','Image generation trained on licensed content.'],['Ideogram','Strong at text inside images.'],['Leonardo.ai','Image generation with fine-tuned models.'],['Stable Diffusion','Open-source image model you can run yourself.'],['Krea','Real-time image generation and upscaling.']]);
+addC('design','dui','UI & prototyping','ui ux interface prototype wireframe website layout mockup app screen',[['Figma','Collaborative interface design.'],['Framer','Design and publish websites.'],['Uizard','Turns sketches and prompts into UI mockups.'],['Relume','AI sitemaps and wireframes for websites.']]);
+addC('design','dedit','Photo editing','photo edit remove background retouch upscale enhance',[['Adobe Photoshop','Editor with generative fill. Student discount covers only the Creative Cloud Pro plan, not Photoshop alone.'],['remove.bg','Removes image backgrounds.'],['Topaz Photo AI','Upscales and sharpens photos.'],['Clipdrop','Cleanup, relight and background tools.'],['Photoroom','Product photos and background replacement.']]);
+addC('design','dmot','Video & motion','video motion animation generate clip film animate',[['Runway','Generates and edits video with AI.'],['Pika','AI video, image and audio platform; relaunched Sept 2026 with several models.'],['Luma Dream Machine','AI video from text or images.'],['Kling','AI video generation model.']]);
+addC('design','dbrand','Brand & color','logo brand color palette identity colour',[['Looka','AI logo and brand kit maker.'],['Coolors','Color palette generator.'],['Khroma','Learns your taste to suggest colors.']]);
+addC('biz','bmkt','Marketing & copy','marketing copy ads seo content blog email campaign write',[['Jasper','AI writing for marketing teams.'],['Copy.ai','Marketing copy and sales content.'],['Writer','Enterprise writing assistant with brand rules.'],['Surfer SEO','Optimizes content for search ranking.'],['Semrush','SEO and marketing analytics.']]);
+addC('biz','bsales','Sales & CRM','sales crm leads outreach prospect pipeline customers calls',[['HubSpot','CRM with built-in AI features.'],['Apollo.io','Lead database and outreach.'],['Gong','Analyzes sales calls.'],['Clay','Enriches lead data with AI.']]);
+addC('biz','bop','Automation & ops','automate automation workflow zapier integrate tasks operations project notes',[['Zapier','Connects apps and automates workflows.'],['Make','Visual workflow automation.'],['n8n','Open-source workflow automation.'],['Airtable','Database-style apps with AI.'],['Notion AI','Notes, docs and wikis with AI.']]);
+addC('biz','bfin','Finance & documents','finance accounting invoice bookkeeping expenses contract proposal tax',[['QuickBooks','Accounting and bookkeeping.'],['Xero','Cloud accounting software.'],['Ramp','Spend management and expense automation.'],['PandaDoc','Proposals, quotes and e-signatures.']]);
+addC('biz','bsup','Customer support','support customer chatbot helpdesk chat tickets service',[['Intercom Fin','AI agent for customer support.'],['Zendesk','Support platform with AI agents.'],['Tidio','Chatbot for small businesses.'],['Chatbase','Build a chatbot trained on your content.']]);
+addC('social','scont','Content creation','content post caption create graphics linkedin ideas',[['Canva','Social graphics and quick designs.'],['Predis.ai','Generates social posts and captions.'],['Taplio','LinkedIn content and growth tool.'],['Ocoya','Create and schedule social content.']]);
+addC('social','ssched','Scheduling & analytics','schedule scheduler analytics plan calendar manage accounts',[['Buffer','Schedule posts and track results.'],['Hootsuite','Manage multiple social accounts.'],['Later','Visual planner for Instagram and TikTok.'],['Sprout Social','Social management and analytics.'],['Metricool','Scheduling and analytics for small teams.']]);
+addC('social','svid','Short video','video short reels tiktok shorts clips edit subtitles captions avatar',[['CapCut','Mobile and desktop video editor.'],['Opus Clip','Turns long videos into short clips.'],['VEED','Browser video editor with AI subtitles.'],['Submagic','Auto captions for short videos.'],['HeyGen','AI avatar and talking-video generator.']]);
+addC('social','saud','Audio & podcasts','audio podcast voice voiceover record music sound',[['ElevenLabs','Realistic AI voices and voiceovers.'],['Riverside','Record podcasts and video interviews.'],['Podcastle','Podcast recording and editing.'],['Adobe Podcast','Clean up voice recordings.']]);
+function $(i){return document.getElementById(i)}
+$('t1').addEventListener('input',function(){var s=this.value,w=(s.trim().match(/\S+/g)||[]).length,sn=(s.match(/[.!?]+(\s|$)/g)||[]).length;$('o1').textContent='Words: '+w+'\nCharacters: '+s.length+' (without spaces: '+s.replace(/\s/g,'').length+')\nSentences: '+sn+'\nReading time: about '+Math.max(w?1:0,Math.round(w/200))+' min'});
+$('t2').addEventListener('input',function(){var s=this.value;$('o2').textContent='About '+Math.ceil(s.length/4)+' tokens ('+(s.trim().match(/\S+/g)||[]).length+' words)'});
+$('tp').addEventListener('click',function(e){var d=e.target.dataset;
+if(d.j){var o=$('o3');try{var j=JSON.parse($('t3').value);$('t3').value=d.j==='f'?JSON.stringify(j,null,2):JSON.stringify(j);o.textContent='Valid JSON'}catch(x){o.textContent='Invalid JSON: '+x.message}}
+if(d.c){var t=$('t4'),v=t.value;t.value=d.c==='u'?v.toUpperCase():d.c==='l'?v.toLowerCase():d.c==='t'?v.toLowerCase().replace(/\b\w/g,function(m){return m.toUpperCase()}):v.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+if(d.b){var o6=$('o6'),v6=$('t6').value;try{o6.textContent=d.b==='e'?btoa(unescape(encodeURIComponent(v6))):decodeURIComponent(escape(atob(v6.trim())))}catch(x){o6.textContent='Could not convert: check the input'}}});
+function lum(h){var c=[1,3,5].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(){var a=lum($('c1').value),b=lum($('c2').value),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);$('o5').textContent='Contrast ratio: '+r.toFixed(2)+':1\nNormal text AA (4.5): '+(r>=4.5?'Pass':'Fail')+'\nNormal text AAA (7): '+(r>=7?'Pass':'Fail')+'\nLarge text AA (3): '+(r>=3?'Pass':'Fail')}
+$('c1').addEventListener('input',cr);$('c2').addEventListener('input',cr);cr();
+var aiS=null,aiBusy=false;
+if(window.claude&&claude.use)claude.use('sample').then(function(s){if(s){aiS=s;$('ai').hidden=false}}).catch(function(){});
+$('ai').addEventListener('click',function(){var u=q.value.trim(),out=$('aiout');if(!u){out.textContent='Type what you want to do in the search box first.';return}if(!aiS||aiBusy)return;aiBusy=true;out.textContent='Thinking…';
+var list=T.map(function(t){return t[1]+' ['+C[t[0]][0]+']: '+t[2]}).join('\n');
+aiS.json(`You help people pick AI tools. From ONLY the list below, choose the 1 to 3 best tools for the request. Reply with JSON only, no other text: [{"name":"exact tool name from the list","reason":"one short sentence on why it fits"}]. If nothing fits, reply [].\n\nRequest: ${u}\n\nTools:\n${list}`).then(function(r){out.textContent='';var n=0;(Array.isArray(r)?r:[]).slice(0,3).forEach(function(x){var t=T.filter(function(t){return t[1]===x.name})[0];if(!t)return;n++;var d=document.createElement('div');d.className='card';var h=document.createElement('h3');h.textContent='✨ '+t[1];var p=document.createElement('p');p.textContent=String(x.reason||t[2]);var a=document.createElement('a');a.href='https://www.google.com/search?q='+encodeURIComponent(t[1]+' AI tool');a.target='_blank';a.rel='noopener';a.textContent='Visit →';d.appendChild(h);d.appendChild(p);d.appendChild(a);out.appendChild(d)});if(!n)out.textContent='No confident match. Try describing your task differently.'}).catch(function(e){out.textContent=e&&e.code==='not_granted'?'AI matching needs your permission. Normal search still works.':'AI matching is unavailable right now. Use the search above.'}).finally(function(){aiBusy=false})});
+var root=document.documentElement,tmode='auto',tacc='indigo';
+try{tmode=localStorage.getItem('wai-tm')||'auto';tacc=localStorage.getItem('wai-ac')||'indigo'}catch(e){}
+function applyTheme(){if(tmode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',tmode);if(tacc==='indigo')root.removeAttribute('data-accent');else root.setAttribute('data-accent',tacc);$('tm').textContent='Theme: '+tmode.charAt(0).toUpperCase()+tmode.slice(1);document.querySelectorAll('.sw').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ac')===tacc)});try{localStorage.setItem('wai-tm',tmode);localStorage.setItem('wai-ac',tacc)}catch(e){}}
+$('tm').addEventListener('click',function(){tmode=tmode==='auto'?'light':tmode==='light'?'dark':'auto';applyTheme()});
+$('ac').addEventListener('click',function(e){var a=e.target.getAttribute('data-ac');if(a){tacc=a;applyTheme()}});
+applyTheme();
+function ls(s){var o={};s.split('|').forEach(function(n){o[n]=1});return o}
+var prc="",FR=ls('Google Scholar|Semantic Scholar|OpenAlex|CORE|Inciteful|Zotero|Mendeley|Obsidian|Whisper|OpenRefine|MyBib|Excalidraw|Stable Diffusion|n8n|Google Translate|Aider|Hemingway Editor|Kaggle|TLDR This|Explainpaper|ResearchRabbit'),TI=ls('Elicit|Consensus|Connected Papers|Litmaps|SciSpace|NotebookLM|Humata|ChatPDF|Scholarcy|Claude|ChatGPT|Gemini|Microsoft Copilot|Perplexity|DeepSeek|Mistral Le Chat|Grok|Grammarly|QuillBot|Paperpal|Writefull|Wordtune|LanguageTool|Trinka|ProWritingAid|Jenni AI|DeepL Write|Citavi|Scribbr|Quizlet|Knowt|Brainscape|RemNote|StudyFetch|Gizmo|Goodnotes|Otter.ai|Fireflies.ai|Descript|Julius AI|Google Colab|Jupyter AI|Power BI|Datawrapper|Rows|Deepnote|Cursor|Devin Desktop|Tabnine|Amazon Q Developer|Photomath|Symbolab|Mathway|Gamma|Canva|Pitch|Napkin AI|BioRender|Figma|DeepL|Duolingo|Reverso|Copyleaks|GPTZero|Phind|Mintlify|Postman|Warp|Vercel|Supabase|CodeRabbit|Qodo|Snyk|Sentry|v0|Bolt.new|Lovable|Adobe Firefly|Ideogram|Leonardo.ai|Krea|Framer|Uizard|Relume|remove.bg|Clipdrop|Photoroom|Runway|Pika|Luma Dream Machine|Kling|Looka|Coolors|Khroma|Copy.ai|Semrush|HubSpot|Apollo.io|Clay|Zapier|Make|Airtable|Ramp|Tidio|Chatbase|Predis.ai|Ocoya|Buffer|Later|Metricool|CapCut|Opus Clip|VEED|Submagic|HeyGen|ElevenLabs|Riverside|Podcastle|Adobe Podcast'),SD=ls('GitHub Copilot|Figma|Adobe Photoshop|Wolfram Alpha|Tableau');
+function price(n){var s='';if(FR[n])s+='<span class="pr pf">Free</span>';else if(TI[n])s+='<span class="pr pt">Free tier</span>';if(SD[n])s+='<span class="pr ps">\uD83C\uDF93 Student deal</span>';return s}
+addC('editors','ved','Video editing','video edit editing cut trim captions subtitles silence timeline footage youtube',[['Adobe Premiere Pro','Pro video editor with AI speech and extend tools.'],['DaVinci Resolve','Editing, color and audio; free version available.'],['Final Cut Pro','Apple video editor with AI masking and captions.'],['Descript','Edit video and audio by editing the transcript.'],['CapCut','Quick editor with auto captions.'],['Kapwing','Browser video editor with AI tools.'],['Filmora','Beginner-friendly editor with AI features.']]);
+addC('editors','aed','Audio editing','audio sound noise podcast mix master voice clean edit filler',[['Audacity','Free open-source audio editor.'],['Auphonic','Automatic leveling and noise reduction.'],['iZotope RX','Audio repair and noise removal.'],['Cleanvoice','Removes filler words and silences.'],['Adobe Audition','Pro audio editing and mixing.'],['Krisp','Noise cancellation for calls and recordings.']]);
+addC('editors','ped','Photo retouching','photo edit retouch raw lightroom enhance color grade portrait',[['Adobe Lightroom','Photo editing with AI masking and denoise.'],['Luminar Neo','AI-assisted photo editor.'],['Capture One','Pro RAW photo editing.'],['Pixelmator Pro','Mac photo editor with AI tools.'],['Photopea','Free Photoshop-like editor in the browser.'],['Topaz Photo AI','Sharpens, denoises and upscales photos.']]);
+addC('editors','ted','Copy & text editing','edit proofread copy grammar rewrite style fiction manuscript book',[['Grammarly','Grammar, tone and clarity checks.'],['ProWritingAid','Deep style and structure reports.'],['LanguageTool','Multilingual grammar and style checker.'],['Hemingway Editor','Highlights hard-to-read sentences.'],['Sudowrite','AI writing partner for fiction.'],['Microsoft Editor','Grammar and style checks in Word and the browser.']]);
+FR['Audacity']=1;TI['DaVinci Resolve']=1;TI['Kapwing']=1;TI['Auphonic']=1;TI['Krisp']=1;TI['Photopea']=1;TI['Microsoft Editor']=1;
+['DaVinci Resolve','Final Cut Pro','Audacity','iZotope RX','Photopea','Pixelmator Pro','Capture One','Luminar Neo'].forEach(function(n){O[n]=['loc']});
+addC('teachers','tplan','Lesson planning','lesson plan planning worksheet curriculum teach class differentiate reading level materials',[['MagicSchool','AI assistant for lesson plans and classroom materials.'],['Brisk Teaching','Chrome extension for feedback and lesson help.'],['Diffit','Adapts texts to different reading levels.'],['Curipod','Builds interactive lessons and slides.'],['Eduaide.ai','Lesson plans, activities and assessments.']]);
+addC('teachers','tquiz','Quizzes & engagement','quiz test game questions students engage polls review',[['Quizizz','Quizzes and games with AI question help.'],['Kahoot','Live quiz games for the classroom.'],['Blooket','Game-based review for students.'],['Nearpod','Interactive lessons and assessments.']]);
+addC('teachers','tgrade','Grading & feedback','grade grading feedback marking assessment essays rubric plagiarism',[['Gradescope','Faster grading for exams and assignments.'],['CoGrader','AI-assisted essay grading and feedback.'],['Turnitin','Plagiarism and AI-writing checks used by schools.']]);
+addC('jobs','jres','Resume & cover letter','resume cv cover letter application write ats keywords',[['Teal','Resume builder and job tracker.'],['Rezi','AI resume builder aimed at applicant tracking systems.'],['Kickresume','Resume and cover letter templates with AI writing.'],['Jobscan','Compares your resume to a job description.'],['Enhancv','Design-focused resume builder.'],['Resume Worded','Resume and LinkedIn feedback.']]);
+addC('jobs','jint','Interview prep','interview practice mock questions speaking prepare coach',[['Interview Warmup','Google tool for practicing interview questions.'],['Final Round AI','Mock interviews and AI interview help.'],['Yoodli','AI speaking coach with feedback.'],['Pramp','Free peer mock interviews.']]);
+addC('jobs','jsearch','Job search & networking','job search apply network linkedin track applications career',[['LinkedIn','Job search and professional networking.'],['Huntr','Job application tracker.'],['Simplify','Autofills job applications and tracks them.'],['Careerflow','LinkedIn optimization and job tracking.']]);
+['MagicSchool','Brisk Teaching','Diffit','Curipod','Quizizz','Kahoot','Blooket','Nearpod','Teal','Rezi','Kickresume','Jobscan','Enhancv','Resume Worded','Yoodli','LinkedIn','Huntr','Careerflow'].forEach(function(n){TI[n]=1});FR['Interview Warmup']=1;FR['Simplify']=1;FR['Pramp']=1;
+function info(t){var o=O[t[1]]||[],d=P[t[0]];return[o[0]||d[0],o[1]||d[1],o[2]||""]}
+function notes(t){var i=info(t),s='<div class="nt">'+PL[i[0]][0]+' '+PL[i[0]][1]+'</div>';if(A[t[0]]==="student")s+='<div class="nt">'+HL[i[1]][0]+' '+(i[2]||HL[i[1]][1])+'</div>';return s}
+var cat="all",priv=false,aud="student",q=document.getElementById("q"),grid=document.getElementById("grid"),cnt=document.getElementById("count"),chips=document.getElementById("chips");
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function stem(w){return w.replace(/(ing|ed|es|s)$/,"")}
+function score(t,words){var hay=(t[1]+" "+t[2]).toLowerCase(),ck=(C[t[0]][0]+" "+C[t[0]][1]).toLowerCase(),s=0;
+for(var i=0;i<words.length;i++){var w=words[i];if(w.length<2)continue;
+if(t[1].toLowerCase().indexOf(w)>-1)s+=5;if(hay.indexOf(w)>-1)s+=3;if(ck.indexOf(w)>-1)s+=2}return s}
+function render(){var tl=aud==='tools';['q','aibox','chips','count','grid'].forEach(function(i){$(i).hidden=tl});document.querySelectorAll('.tg').forEach(function(e){e.hidden=tl});$('tp').hidden=!tl;if(tl)return;var words=q.value.toLowerCase().split(/\s+/).filter(Boolean).map(stem),list=[];
+for(var i=0;i<T.length;i++){if(!words.length&&A[T[i][0]]!==aud)continue;if(cat!=="all"&&T[i][0]!==cat)continue;if(priv&&info(T[i])[0]==="up")continue;if(prc==="free"&&!(FR[T[i][1]]||TI[T[i][1]]))continue;if(prc==="stu"&&!SD[T[i][1]])continue;
+var s=words.length?score(T[i],words):1;if(s>0)list.push([s,T[i]])}
+if(words.length)list.sort(function(a,b){return b[0]-a[0]});
+cnt.textContent=list.length+" tool"+(list.length===1?"":"s")+(words.length?" matched":"");
+grid.innerHTML=list.length?list.map(function(x){var t=x[1];
+return '<div class="card"><span class="tag">'+esc(C[t[0]][0])+'</span><h3>'+esc(t[1])+'</h3>'+(price(t[1])?'<div>'+price(t[1])+'</div>':'')+'<p>'+esc(t[2])+'</p>'+notes(t)+'<a href="https://www.google.com/search?q='+encodeURIComponent(t[1]+" AI tool")+'" target="_blank" rel="noopener">Visit &rarr;</a></div>'}).join(""):'<div class="empty">No match. Try different words like "summarize", "flashcards" or "dataset".</div>'}
+function drawChips(){var h='<button class="chip'+(cat==="all"?" on":"")+'" data-c="all">All</button>';
+for(var k in C)if(A[k]===aud)h+='<button class="chip'+(cat===k?" on":"")+'" data-c="'+k+'">'+esc(C[k][0])+'</button>';chips.innerHTML=h}
+chips.addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(c){cat=c;drawChips();render()}});
+q.addEventListener("input",render);var tabs=document.getElementById("tabs");function drawTabs(){var h="";for(var k in AU)h+='<button class="tab'+(aud===k?" on":"")+'" data-a="'+k+'">'+AU[k]+'</button>';tabs.innerHTML=h}tabs.addEventListener("click",function(e){var a=e.target.getAttribute("data-a");if(a){aud=a;cat="all";drawTabs();drawChips();render()}});drawTabs();document.getElementById("pr").addEventListener("change",function(e){prc=e.target.value;render()});document.getElementById("pv").addEventListener("change",function(e){priv=e.target.checked;render()});drawChips();render();
+</script>
+</body>
+</html>
